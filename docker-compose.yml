@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  metabase-db:
+    image: postgres:15
+    container_name: metabase-postgres
+    environment:
+      POSTGRES_DB: metabase
+      POSTGRES_USER: metabase
+      POSTGRES_PASSWORD: metabase_password
+    volumes:
+      - metabase_data:/var/lib/postgresql/data
+    ports:
+      - "6061:5432"
+    restart: unless-stopped
+    networks:
+      - svc_d4_nw_postgres
+
+  metabase-app:
+    image: metabase/metabase:v0.46.6.1
+    container_name: metabase-app
+    depends_on:
+      - metabase-db
+    ports:
+      - "6060:3000"
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: metabase-db
+      MB_DB_PORT: 5432
+      MB_DB_NAME: metabase
+      MB_DB_USER: metabase
+      MB_DB_PASS: metabase_password
+      MB_JETTY_HOST: '0.0.0.0'
+      MB_JETTY_PORT: 3000
+      JAVA_TIMEZONE: UTC
+    volumes:
+      - ~/.metabase/logs:/metabase/logs
+    restart: unless-stopped
+    networks:
+      - svc_d4_nw_postgres
+
+volumes:
+  metabase_data:
+
+networks:
+    svc_d4_nw_postgres:
